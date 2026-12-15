@@ -57,7 +57,7 @@ layers in bf16 (`rv_quant.py`, `rv_dist_build.sh`).
 are included because the measurements are the argument, not the conclusions
 drawn from them.
 
-**Greedy identity was 16/20.** Widening the hidden state with zeros shrinks the
+**Off-grid norm gains.** Widening the hidden state with zeros shrinks the
 RMS by sqrt(5120/6656), so every norm gain is rescaled by that factor. The factor
 is irrational and the result was cast back to bfloat16, which rounds it:
 **660,479 of 660,480 gains landed off the bfloat16 grid.** Exactly one survived.
@@ -109,7 +109,9 @@ Set `CONCEPT_SRC` to your checkpoint directory before running the probes.
 
 ## On the failing criterion
 
-Text identity against the unmerged host was 16/20 greedy-identical. Teacher
+Text identity against the unmerged host was 16/20 greedy-identical (15/20 after
+the norm fix above), so bfloat16 rounding does not explain the mismatches: they
+are near-tie divergences that compound over a greedy continuation. Teacher
 forced, the merged model agrees with the host on 955 of 960 positions — against
 a harness self-agreement floor of 954/960. The disagreement sits at the noise
 floor, which is why the paper argues the machine does not disturb the host
